@@ -1,0 +1,159 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+    User,
+    Settings, CheckCircle, 
+    X, Volume2, Send, 
+    Shield, Download,
+    Award, 
+    Copy, 
+    Clock, QrCode, ShieldAlert, Mic, MicOff
+    } from 'lucide-react';
+import {useTranslation} from '../utils/constants';
+import {dummyData} from '../utils/mockData';
+export const FinancialEducationContent = ({ lang, setModal }) => {
+    const t = useTranslation(lang); const completedCourses = dummyData.education.courses.filter(c => c.completed).length; const totalCourses = dummyData.education.courses.length; const progress = (completedCourses / totalCourses) * 100;
+    return (
+        <main className="p-8"><div className="grid grid-cols-1 lg:grid-cols-3 gap-6"><div className="lg:col-span-2 bg-card p-6 rounded-2xl shadow-sm border border-border"><h4 className="font-bold text-2xl mb-4">{t('financial_education')}</h4><div className="mt-6"><div className="flex justify-between items-center mb-2"><h5 className="font-semibold">{t('progress')}</h5><span className="text-sm text-muted-foreground">{completedCourses}/{totalCourses} {t('completed_courses')}</span></div><div className="w-full h-3 bg-muted/50 rounded-full overflow-hidden"><div className="h-full bg-primary transition-all duration-500" style={{ width: `${progress}%` }}></div></div></div><div className="mt-6 space-y-4"><h5 className="font-semibold">{t('courses')}</h5><ul className="space-y-3">{dummyData.education.courses.map(course => { const Icon = course.icon; return (<li key={course.id} className="flex items-center justify-between p-4 rounded-lg bg-background hover:bg-muted/50"><div className="flex items-center gap-3"><div className={`w-10 h-10 rounded-full flex items-center justify-center ${course.completed ? 'bg-primary/20 text-primary' : 'bg-destructive/20 text-destructive'}`}><Icon className="w-5 h-5"/></div><span className="font-medium">{lang === 'ar' ? course.title_ar : course.title}</span></div>{course.completed ? <CheckCircle className="w-5 h-5 text-primary"/> : <X className="w-5 h-5 text-destructive"/>}</li> ); })}</ul></div></div><div className="lg:col-span-1 bg-card p-6 rounded-2xl shadow-sm border border-border"><div className="text-center mb-6"><Award className="w-12 h-12 text-yellow-500 mx-auto mb-2"/><span className="block text-4xl font-bold text-primary">{dummyData.education.points}</span><p className="text-sm font-medium text-muted-foreground">{t('total_points')}</p></div><h4 className="font-bold text-lg mb-4">Rewards Store</h4><div className="space-y-3">{dummyData.education.rewards.map(reward => { const canAfford = dummyData.education.points >= reward.cost; return (<div key={reward.id} className="flex items-center justify-between p-3 bg-background rounded-lg"><div className="flex items-center gap-3"><reward.icon className="w-6 h-6 text-primary"/><div><p className="font-medium">{reward.title}</p><p className="text-sm text-muted-foreground">{reward.cost} Points</p></div></div><button onClick={() => canAfford && setModal({ isOpen: true, type: 'redeemReward', data: reward })} disabled={!canAfford} className="text-xs font-bold py-1 px-3 rounded-full bg-primary/20 text-primary disabled:bg-muted disabled:text-muted-foreground hover:bg-primary/30 transition-colors">Redeem</button></div>)})}</div></div></div></main>
+    );
+};
+export const ProfileContent = ({ lang, showNotification }) => {
+    const t = useTranslation(lang); const [activeTab, setActiveTab] = useState('details'); const [showDeleteModal, setShowDeleteModal] = useState(false); const tabs = [ { id: 'details', label: t('my_details'), icon: User }, { id: 'security', label: t('security'), icon: Shield }, { id: 'account', label: t('account'), icon: Settings }, ];
+    return (
+        <main className="p-8"><AnimatePresence>{showDeleteModal && <DeleteAccountModal lang={lang} onClose={() => setShowDeleteModal(false)} showNotification={showNotification} />}</AnimatePresence><div className="bg-card p-6 rounded-2xl shadow-sm border border-border"><div className="flex flex-col md:flex-row gap-8"><nav className="flex flex-row md:flex-col gap-2 md:w-48 border-b md:border-b-0 md:border-r border-border pb-4 md:pb-0 md:pr-8">{tabs.map(tab => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-3 w-full text-left px-4 py-2.5 rounded-lg transition-colors ${activeTab === tab.id ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'}`}><tab.icon className="w-5 h-5" /><span className="font-medium text-sm">{tab.label}</span></button>))}</nav><div className="flex-1"><AnimatePresence mode="wait"><motion.div key={activeTab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>{activeTab === 'details' && <DetailsTab lang={lang} />}{activeTab === 'security' && <SecurityTab lang={lang} />}{activeTab === 'account' && <AccountTab lang={lang} onOpenDeleteModal={() => setShowDeleteModal(true)} showNotification={showNotification} />}</motion.div></AnimatePresence></div></div></div></main>
+    );
+};
+export const DetailsTab = ({ lang }) => {
+    const user = dummyData.user;
+    return (
+        <div><h3 className="text-xl font-bold mb-6">Personal Information</h3><div className="space-y-4"><div className="flex justify-between items-center p-4 bg-background rounded-lg"><span className="text-muted-foreground">Full Name</span><span className="font-medium">{user.name}</span></div><div className="flex justify-between items-center p-4 bg-background rounded-lg"><span className="text-muted-foreground">Email Address</span><span className="font-medium">{user.email}</span></div><div className="flex justify-between items-center p-4 bg-background rounded-lg"><span className="text-muted-foreground">Phone Number</span><span className="font-medium">{user.phone}</span></div><div className="flex justify-between items-center p-4 bg-background rounded-lg"><span className="text-muted-foreground">National ID</span><span className="font-medium font-mono">{user.nationalId}</span></div><div className="flex justify-between items-center p-4 bg-background rounded-lg"><span className="text-muted-foreground">Address</span><span className="font-medium text-right">{user.address}</span></div></div></div>
+    );
+};
+export const SecurityTab = ({ lang }) => {
+    const t = useTranslation(lang); const [biometrics, setBiometrics] = useState(dummyData.user.biometricsEnabled); const [twoFactor, setTwoFactor] = useState(dummyData.user.twoFactorEnabled);
+    return (
+        <div><h3 className="text-xl font-bold mb-6">Security Settings</h3><div className="space-y-6"><div className="p-4 border border-border rounded-lg"><div className="flex justify-between items-center"><div><h4 className="font-semibold">Change Password</h4><p className="text-sm text-muted-foreground">It's a good idea to use a strong password that you're not using elsewhere.</p></div><button className="bg-muted text-foreground px-4 py-2 rounded-lg font-medium text-sm hover:bg-muted/80">Change</button></div></div><div className="p-4 border border-border rounded-lg"><div className="flex justify-between items-center"><div><h4 className="font-semibold">Two-Factor Authentication</h4><p className="text-sm text-muted-foreground">Add an extra layer of security to your account.</p></div><button onClick={() => setTwoFactor(!twoFactor)} className={`px-4 py-2 text-sm rounded-full font-medium transition-colors ${twoFactor ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`}>{twoFactor ? 'Enabled' : 'Enable'}</button></div>{twoFactor && (<div className="mt-4 pt-4 border-t border-border flex items-center gap-4"><QrCode className="w-20 h-20"/><div><p className="font-medium">Scan this QR code with your authenticator app.</p><p className="text-sm text-muted-foreground">Once scanned, enter the 6-digit code below to confirm.</p></div></div>)}</div><div className="p-4 border border-border rounded-lg"><div className="flex justify-between items-center"><div><h4 className="font-semibold">{t('biometric_login')}</h4><p className="text-sm text-muted-foreground">Use your fingerprint or face to log in.</p></div><button onClick={() => setBiometrics(!biometrics)} className={`px-4 py-2 text-sm rounded-full font-medium transition-colors ${biometrics ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'}`}>{biometrics ? 'Enabled' : 'Enable'}</button></div></div><div><h4 className="font-bold text-lg mb-4">{t('login_history')}</h4><ul className="space-y-3">{dummyData.user.loginHistory.map((log, i) => (<li key={i} className="flex items-center justify-between p-3 rounded-lg bg-background"><div className="flex items-center gap-3"><Clock className="w-5 h-5 text-muted-foreground"/><div><p className="font-medium text-foreground">{log.device} {log.current && <span className="text-xs text-primary">(Current Session)</span>}</p><span className="text-sm text-muted-foreground">{log.date}</span></div></div><span className="text-sm font-mono text-muted-foreground">{log.ip}</span></li>))}</ul></div></div></div>
+    );
+};
+export const AccountTab = ({ lang, onOpenDeleteModal, showNotification }) => {
+    const t = useTranslation(lang); const [copied, setCopied] = useState(false);
+    const handleCopy = () => { navigator.clipboard.writeText(dummyData.user.referralCode).then(() => { setCopied(true); showNotification('Referral code copied!', 'success'); setTimeout(() => setCopied(false), 2000); }); };
+    return (
+        <div><h3 className="text-xl font-bold mb-6">Account Management</h3><div className="space-y-6"><div className="p-4 border border-border rounded-lg"><div className="flex justify-between items-center"><div><h4 className="font-semibold">{t('referral_program')}</h4><p className="text-sm text-muted-foreground">Share your code and earn rewards.</p></div><div className="flex items-center gap-2 p-2 bg-background rounded-lg"><span className="font-mono text-foreground">{dummyData.user.referralCode}</span><button onClick={handleCopy} className="text-primary hover:text-primary/80 transition-colors">{copied ? <CheckCircle className="w-5 h-5"/> : <Copy className="w-5 h-5"/>}</button></div></div></div><div className="p-4 border border-border rounded-lg"><div className="flex justify-between items-center"><div><h4 className="font-semibold">Download Statements</h4><p className="text-sm text-muted-foreground">Access your monthly and annual statements.</p></div><button className="bg-muted text-foreground px-4 py-2 rounded-lg font-medium text-sm hover:bg-muted/80 flex items-center gap-2"><Download className="w-4 h-4"/> Download</button></div></div><div className="p-4 border border-destructive/50 bg-destructive/10 rounded-lg"><div className="flex justify-between items-center"><div><h4 className="font-semibold text-destructive">Delete Account</h4><p className="text-sm text-destructive/80">Permanently delete your account and all associated data.</p></div><button onClick={onOpenDeleteModal} className="bg-destructive text-destructive-foreground px-4 py-2 rounded-lg font-medium text-sm hover:bg-destructive/90">Delete</button></div></div></div></div>
+    );
+};
+export const DeleteAccountModal = ({ lang, onClose, showNotification }) => {
+    const [confirmationText, setConfirmationText] = useState(''); const confirmationPhrase = "DELETE MY ACCOUNT"; const canDelete = confirmationText === confirmationPhrase;
+    const handleDelete = () => { showNotification('Account deletion process initiated.', 'success'); onClose(); };
+    return (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"><motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} className="bg-card rounded-2xl w-full max-w-md border border-border shadow-xl"><div className="p-6"><div className="text-center"><ShieldAlert className="mx-auto w-12 h-12 text-destructive mb-4" /><h3 className="text-lg font-bold">Are you absolutely sure?</h3><p className="text-sm text-muted-foreground mt-2">This action cannot be undone. This will permanently delete your account.</p></div><div className="mt-6"><label className="text-sm font-medium text-muted-foreground">To confirm, type "<span className="font-bold text-foreground">{confirmationPhrase}</span>" below:</label><input type="text" value={confirmationText} onChange={(e) => setConfirmationText(e.target.value)} className="w-full mt-2 bg-background border border-border p-2 rounded-md text-center focus:outline-none focus:ring-2 focus:ring-destructive"/></div></div><div className="p-4 bg-muted/50 rounded-b-2xl flex justify-end gap-3"><button onClick={onClose} className="px-4 py-2 rounded-lg font-medium text-sm hover:bg-muted">Cancel</button><button onClick={handleDelete} disabled={!canDelete} className="px-4 py-2 rounded-lg font-medium text-sm bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:bg-destructive/50 disabled:cursor-not-allowed">I understand, delete my account</button></div></motion.div></motion.div>
+    );
+};
+export const ProductComparisonContent = ({ lang }) => {
+    const t = useTranslation(lang); const [activeTab, setActiveTab] = useState('personal'); const [bankFilter, setBankFilter] = useState('all'); const [compareList, setCompareList] = useState([]); const [showCompare, setShowCompare] = useState(false);
+    const productTypes = [...new Set(dummyData.products.map(p => p.type))]; const filteredProducts = dummyData.products.filter(p => p.type === activeTab && (bankFilter === 'all' || p.bankId === bankFilter));
+    const toggleCompare = (product) => setCompareList(current => current.find(p=>p.id === product.id) ? current.filter(p=>p.id !== product.id) : (current.length < 4 ? [...current, product] : current));
+    const getBank = (bankId) => dummyData.banks.find(b => b.id === bankId);
+    const CardFeature = ({ icon: Icon, text }) => (<div className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="w-4 h-4 text-primary" /><span>{text}</span></div>);
+    return( <main className="p-8"><AnimatePresence>{showCompare && <CompareDrawer lang={lang} compareList={compareList} onClose={()=>setShowCompare(false)} getBank={getBank}/>}</AnimatePresence><div className="flex justify-between items-center mb-6"><div className="border-b border-border"><nav className="-mb-px flex gap-6">{productTypes.map(type => (<button key={type} onClick={() => setActiveTab(type)} className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${activeTab === type ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>{t(type)}</button>))} </nav></div><div className="flex gap-4 items-center"><select value={bankFilter} onChange={e => setBankFilter(e.target.value)} className="bg-background border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"><option value="all">{t('all_banks')}</option>{dummyData.banks.map(b => <option key={b.id} value={b.id}>{lang === 'ar' ? b.name_ar : b.name}</option>)}</select></div></div><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{filteredProducts.map(p => { const Icon = p.icon; const isComparing = compareList.find(item=>item.id === p.id); const bank = getBank(p.bankId); return ( <div key={p.id} className="bg-card p-6 rounded-2xl shadow-sm border border-border flex flex-col"><div className="flex-grow"><div className="flex justify-between items-start"><div className="flex items-center gap-4 mb-4"><div className="bg-primary/10 text-primary p-3 rounded-full">{Icon && <Icon className="w-6 h-6"/>}</div><h4 className="font-bold text-lg text-foreground">{lang==='ar' ? p.name_ar : p.name}</h4></div><img src={bank.logo} alt={bank.name} className="w-8 h-8 rounded-full"/></div><div className="mb-4">{(p.type === 'personal' || p.type === 'mortgage' || p.type === 'savings') && (<p className="text-sm text-muted-foreground">{t('annual_profit_rate')}: <span className="font-bold text-primary">{p.rate}%</span></p>)}{p.type === 'credit_card' && (<p className="text-sm text-muted-foreground">{t('service_fee')}: <span className="font-bold text-primary">{p.annualFee === 0 ? 'Free' : `${p.annualFee} ${t('sar')}`}</span></p>)}</div><div className="space-y-2">{p.features && p.features.map((feature, i) => (<CardFeature key={i} icon={CheckCircle} text={lang === 'ar' ? p.features_ar[i] : feature} />))}</div></div><button onClick={()=>toggleCompare(p)} className={`w-full mt-6 font-bold py-3 rounded-lg transition-colors duration-300 ${isComparing ? 'bg-amber-500 text-white' : 'bg-primary/20 text-primary hover:bg-primary hover:text-primary-foreground'}`}> {isComparing ? 'Remove' : 'Add to Compare'}</button></div> )})}</div>{compareList.length > 0 && <div className="fixed bottom-5 left-1/2 -translate-x-1/2 bg-card p-4 rounded-xl shadow-2xl border border-border flex items-center gap-4 w-full max-w-lg z-30"><div className="flex-1 flex gap-2 overflow-x-auto">{compareList.map(p=><div key={p.id} className="text-xs p-2 bg-muted/50 rounded-lg flex items-center gap-1 flex-shrink-0"><img src={getBank(p.bankId).logo} className="w-4 h-4 rounded-full" /><span>{lang==='ar' ? p.name_ar : p.name}</span></div>)}</div><button onClick={()=>setShowCompare(true)} className="bg-primary text-primary-foreground font-bold py-2 px-4 rounded-lg flex-shrink-0">{t('compare')} ({compareList.length})</button></div>}</main> ) }
+const CompareDrawer = ({ lang, compareList, onClose, getBank }) => {
+    const t = useTranslation(lang); const calculatePayment = (rate, termYears = 5) => { const principal = 100000; const monthlyRate = (parseFloat(rate) / 100) / 12; const numberOfPayments = parseFloat(termYears) * 12; if (principal > 0 && monthlyRate > 0 && numberOfPayments > 0) { return (principal * monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) / (Math.pow(1 + monthlyRate, numberOfPayments) - 1); } return 0; };
+    const exportData = () => { const data = compareList.map(p => ({ name: p.name, type: p.type, bank: getBank(p.bankId).name, rate: p.rate || 'N/A', annualFee: p.annualFee !== undefined ? `${p.annualFee} SAR` : 'N/A', features: p.features.join(', '), monthlyPayment: p.rate ? `${calculatePayment(p.rate, p.termYears).toFixed(2)} SAR` : 'N/A' })); const json = JSON.stringify(data, null, 2); const blob = new Blob([json], {type: 'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'comparison_report.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
+    return (<motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 bg-black/60 z-50 flex items-end justify-center p-4"><motion.div initial={{y:"100%"}} animate={{y:0}} exit={{y:"100%"}} transition={{type: "spring", stiffness: 300, damping: 30}} className="bg-card rounded-t-2xl w-full max-w-5xl border-t border-border"><div className="p-6 border-b border-border flex justify-between items-center"><h2 className="font-bold text-xl">{t('compare')}</h2><button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X/></button></div><div className="p-6 overflow-x-auto"><div className="grid gap-4 min-w-max" style={{gridTemplateColumns: `repeat(${compareList.length + 1}, minmax(0, 1fr))`}}><div className="font-bold text-sm text-foreground">Feature</div>{compareList.map(p=><div key={p.id} className="font-bold text-sm text-center text-primary">{lang==='ar' ? p.name_ar : p.name}</div>)}<div className="col-span-full border-b border-border"></div><div className="font-semibold text-muted-foreground">{t('annual_profit_rate')} / {t('service_fee')}</div>{compareList.map(p=><div key={p.id} className="text-center font-semibold text-foreground">{p.rate ? `${p.rate}%` : (p.annualFee !== undefined ? `${p.annualFee} ${t('sar')}` : 'N/A')}</div>)}<div className="font-semibold text-muted-foreground">{t('monthly_payment_estimate')}</div>{compareList.map(p=><div key={p.id} className="text-center font-semibold text-foreground">{p.type === 'credit_card' ? 'N/A' : p.rate ? `${calculatePayment(p.rate, p.termYears).toFixed(2)} ${t('sar')}` : 'N/A'}</div>)}<div className="font-semibold text-muted-foreground">{lang === 'ar' ? 'الخصائص' : 'Features'}</div>{compareList.map(p=><div key={p.id} className="text-center text-muted-foreground text-sm"><ul>{p.features.map((f, i)=><li key={i}>{lang === 'ar' ? p.features_ar[i] : f}</li>)}</ul></div>)}</div><div className="mt-6 p-4 text-center"><button onClick={exportData} className="bg-primary text-primary-foreground font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-primary/80 transition-colors flex items-center gap-2 mx-auto"><Download className="w-5 h-5"/> {t('export')}</button></div></div></motion.div></motion.div>)
+}
+export const VirtualAssistantContent = ({ lang }) => {
+    const t = useTranslation(lang); const [chatHistory, setChatHistory] = useState([{ from: 'bot', text: lang === 'ar' ? "أهلاً بك! كيف يمكنني مساعدتك اليوم؟" : "Hello! How can I assist you today?"}]); const [inputValue, setInputValue] = useState(''); const [isLoading, setIsLoading] = useState(false); const [isListening, setIsListening] = useState(false); const [voices, setVoices] = useState([]); const recognitionRef = useRef(null); const chatEndRef = useRef(null);
+    useEffect(() => { const loadVoices = () => setVoices(window.speechSynthesis.getVoices()); window.speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }, []);
+    useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [chatHistory]);
+    const speak = (text, lang) => { if (!text || voices.length === 0) return; window.speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); utterance.lang = lang; const femaleVoice = voices.find(v => v.lang.startsWith(lang) && v.name.toLowerCase().includes('female')) || voices.find(v => v.lang.startsWith(lang.split('-')[0]) && v.name.toLowerCase().includes('female')) || voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('female')); if (femaleVoice) { utterance.voice = femaleVoice; } window.speechSynthesis.speak(utterance); };
+    const toggleListening = () => { if (isListening) { recognitionRef.current?.stop(); setIsListening(false); return; } const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SpeechRecognition) { alert("Speech recognition is not supported in this browser."); return; } const recognition = new SpeechRecognition(); recognition.lang = lang; recognition.onstart = () => setIsListening(true); recognition.onend = () => setIsListening(false); recognition.onerror = (e) => console.error("Speech Recognition Error:", e); recognition.onresult = (event) => { const transcript = event.results[event.results.length - 1][0].transcript.trim(); handleSendMessage(transcript); }; recognitionRef.current = recognition; recognition.start(); };
+    const calculateLoanPayment = ({ amount, rate, term_years }) => ({ monthly_payment: 2083.33 }); const getAvailableProducts = ({ product_type }) => ({ products: dummyData.products.filter(p => p.type === product_type) }); const getQuoteForProduct = ({ product_name }) => { const name = product_name.toLowerCase(); const product = dummyData.products.find(p => p.name.toLowerCase().includes(name) || p.name_ar.toLowerCase().includes(name)); return product ? { name: product.name, rate: product.rate || 'N/A', annual_fee: product.annualFee } : { error: "Product not found." }; }; const getAvailableServices = () => ({ services: ["Personal Loans", "Mortgages", "Credit Cards", "Savings Accounts", "Investments"] }); const getFAQ = ({ topic }) => { const t = topic.toLowerCase(); const faq = dummyData.faqs.find(f => f.topic.toLowerCase() === t); return faq ? { topic: faq.topic, answer: faq[lang] || faq['en'] } : { error: "FAQ topic not found." }; };
+    const tools = [{ function_declarations: [ { name: "getQuoteForProduct", description: "Provides details and rates for a specific financial product like 'Cashback Plus Card'.", parameters: { type: "OBJECT", properties: { product_name: { type: "STRING" } }, required: ["product_name"] }}, { name: "getAvailableServices", description: "Lists all available financial services.", parameters: { type: "OBJECT", properties: {} }}, { name: "getFAQ", description: "Provides answers to frequently asked questions on topics like 'fees' or 'security'.", parameters: { type: "OBJECT", properties: { topic: { type: "STRING" } }, required: ["topic"] }}, { name: "calculateLoanPayment", description: "Calculates loan payments.", parameters: { type: "OBJECT", properties: { amount: { type: "NUMBER" }, rate: { type: "NUMBER" }, term_years: { type: "NUMBER" } }, required: ["amount", "rate", "term_years"] }}, { name: "getAvailableProducts", description: "Gets a list of products.", parameters: { type: "OBJECT", properties: { product_type: { type: "STRING" } }, required: ["product_type"] }} ] }];
+    const functionMap = { calculateLoanPayment, getAvailableProducts, getQuoteForProduct, getAvailableServices, getFAQ };
+    
+    const handleSendMessage = async (text) => {
+        if (!text.trim()) return;
+        const userMessage = { from: 'user', text };
+        setChatHistory(prev => [...prev, userMessage]);
+        setInputValue('');
+        setIsLoading(true);
+
+        const apiKey = process.env.REACT_APP_GEMINI_API_KEY || "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        
+        const systemInstruction = {
+            parts: [{ text: `You are a helpful banking assistant named AWN AI. Always respond in the language of the user's query. The user's current language is ${lang}.` }]
+        };
+
+        const apiHistory = chatHistory
+            .filter((m, i) => !(i === 0 && m.from === 'bot'))
+            .map(m => ({
+                role: m.from === 'bot' ? 'model' : 'user',
+                parts: [{ text: m.text }]
+            }));
+
+        const contents = [
+            ...apiHistory,
+            { role: "user", parts: [{ text }] }
+        ];
+
+        const payload = {
+            contents,
+            systemInstruction,
+            tools
+        };
+
+        try {
+            let response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (!response.ok) {
+                 const errorBody = await response.json().catch(() => ({ error: { message: response.statusText || 'Unknown error' } }));
+                 const errorMessage = errorBody?.error?.message || 'Something went wrong';
+                 throw new Error(`API Error ${response.status}: ${errorMessage}`);
+            }
+            let result = await response.json();
+            const functionCall = result.candidates[0]?.content?.parts[0]?.functionCall;
+
+            if (functionCall) {
+                const functionName = functionCall.name;
+                const functionToCall = functionMap[functionName];
+                const functionArgs = functionCall.args;
+                const functionResponse = functionToCall(functionArgs);
+
+                const functionResponsePayload = {
+                    contents: [
+                        ...contents,
+                        { role: "model", parts: [{ functionCall }] },
+                        { role: "function", parts: [{ functionResponse: { name: functionName, response: functionResponse } }] }
+                    ],
+                    systemInstruction,
+                    tools
+                };
+                
+                response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(functionResponsePayload) });
+                if (!response.ok) {
+                    const errorBody = await response.json().catch(() => ({ error: { message: response.statusText || 'Unknown error' } }));
+                    const errorMessage = errorBody?.error?.message || 'Something went wrong on function response';
+                    throw new Error(`API Error ${response.status}: ${errorMessage}`);
+                }
+                result = await response.json();
+            }
+
+            const botResponseText = result.candidates[0]?.content?.parts[0]?.text;
+            if (botResponseText) {
+                setChatHistory(prev => [...prev, { from: 'bot', text: botResponseText }]);
+                speak(botResponseText, lang);
+            }
+        } catch (error) {
+            console.error(error);
+            const errorMsg = 'Sorry, I encountered an error. Please try again later.';
+            setChatHistory(prev => [...prev, { from: 'bot', text: errorMsg }]);
+            speak(errorMsg, lang);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const suggestedPrompts = [ { en: "What's my account balance?", ar: "ما هو رصيد حسابي؟" }, { en: "Show me personal loans", ar: "أرني القروض الشخصية" }, { en: "Tell me about security", ar: "أخبرني عن الأمان" }, ];
+    return ( <main className="p-8 flex-1 flex items-center justify-center"><div className="w-full max-w-2xl h-[70vh] bg-card rounded-2xl shadow-sm border border-border flex flex-col"><div className="flex-1 p-6 space-y-4 overflow-y-auto custom-scrollbar">{chatHistory.map((msg, i) => (<div key={i} className={`flex items-end gap-2 ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-xs md:max-w-md p-3 rounded-xl relative group ${msg.from === 'user' ? 'bg-primary text-primary-foreground rounded-br-none' : `bg-muted/50 text-foreground rounded-bl-none`}`}>{msg.text}{msg.from === 'bot' && (<button onClick={() => speak(msg.text, lang)} className="absolute -bottom-2 -right-2 w-6 h-6 bg-card border border-border rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><Volume2 size={12} className="text-muted-foreground"/></button>)}</div></div>))}
+        <div ref={chatEndRef} /></div><div className="p-4 border-t border-border"><div className="flex flex-wrap gap-2">{suggestedPrompts.map(p => (<button key={p.en} onClick={() => handleSendMessage(p[lang] || p.en)} className="px-3 py-1 bg-background border border-border rounded-full text-sm text-muted-foreground hover:bg-muted/50 transition-colors">{p[lang] || p.en}</button>))}</div></div><form onSubmit={(e) => { e.preventDefault(); handleSendMessage(inputValue); }} className="p-4 border-t border-border flex gap-2"><input type="text" value={inputValue} onChange={e => setInputValue(e.target.value)} placeholder={t('chatbot_placeholder')} className="flex-1 px-4 py-2 rounded-full border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"/><button type="button" onClick={toggleListening} className={`text-foreground w-10 h-10 flex items-center justify-center rounded-full font-semibold transition-colors ${isListening ? 'bg-destructive/20 text-destructive' : 'bg-muted/50'}`}>{isListening ? <MicOff size={18}/> : <Mic size={18}/>}</button><button type="submit" disabled={isLoading || !inputValue.trim()} className="bg-primary text-primary-foreground w-10 h-10 flex items-center justify-center rounded-full font-semibold disabled:bg-primary/50 disabled:cursor-not-allowed transition-colors">{isLoading ? <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span> : <Send size={18}/>}</button></form></div></main> );
+};
