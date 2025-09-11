@@ -31,7 +31,7 @@ app.use(cors({
   origin: [
     'http://localhost:5173', // Vite
     'http://localhost:3000', // CRA
-    'https://your-frontend-domain.com'
+    'https://awnai-chi.vercel.app/'
   ]
 }));
 
@@ -224,6 +224,7 @@ app.post('/api/chat', async (req, res) => {
     return res.status(500).json({ error: 'Internal server error. Please try again.' });
   }
 });
+app.get('/health', (_req, res) => res.json({ ok: true }))
 
 /* ---------- Start ---------- */
 app.listen(PORT, () => {
