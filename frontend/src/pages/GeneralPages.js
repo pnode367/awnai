@@ -11,6 +11,10 @@ import {
     } from 'lucide-react';
 import {useTranslation} from '../utils/constants';
 import {dummyData} from '../utils/mockData';
+const API_BASE =
+  (typeof importmeta !== 'undefined' && import.meta.env?.VITE_BACKEND_URL) ||
+  process.env.REACT_APP_BACKEND_URL ||
+  '';
 export const FinancialEducationContent = ({ lang, setModal }) => {
     const t = useTranslation(lang); const completedCourses = dummyData.education.courses.filter(c => c.completed).length; const totalCourses = dummyData.education.courses.length; const progress = (completedCourses / totalCourses) * 100;
     return (
@@ -73,86 +77,41 @@ export const VirtualAssistantContent = ({ lang }) => {
     
     const handleSendMessage = async (text) => {
         if (!text.trim()) return;
+      
         const userMessage = { from: 'user', text };
         setChatHistory(prev => [...prev, userMessage]);
         setInputValue('');
         setIsLoading(true);
-
-        const apiKey = process.env.REACT_APP_GEMINI_API_KEY || "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
-        
-        const systemInstruction = {
-            parts: [{ text: `You are a helpful banking assistant named AWN AI. Always respond in the language of the user's query. The user's current language is ${lang}.` }]
-        };
-
-        const apiHistory = chatHistory
-            .filter((m, i) => !(i === 0 && m.from === 'bot'))
-            .map(m => ({
-                role: m.from === 'bot' ? 'model' : 'user',
-                parts: [{ text: m.text }]
-            }));
-
-        const contents = [
-            ...apiHistory,
-            { role: "user", parts: [{ text }] }
-        ];
-
-        const payload = {
-            contents,
-            systemInstruction,
-            tools
-        };
-
+      
         try {
-            let response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            if (!response.ok) {
-                 const errorBody = await response.json().catch(() => ({ error: { message: response.statusText || 'Unknown error' } }));
-                 const errorMessage = errorBody?.error?.message || 'Something went wrong';
-                 throw new Error(`API Error ${response.status}: ${errorMessage}`);
-            }
-            let result = await response.json();
-            const functionCall = result.candidates[0]?.content?.parts[0]?.functionCall;
-
-            if (functionCall) {
-                const functionName = functionCall.name;
-                const functionToCall = functionMap[functionName];
-                const functionArgs = functionCall.args;
-                const functionResponse = functionToCall(functionArgs);
-
-                const functionResponsePayload = {
-                    contents: [
-                        ...contents,
-                        { role: "model", parts: [{ functionCall }] },
-                        { role: "function", parts: [{ functionResponse: { name: functionName, response: functionResponse } }] }
-                    ],
-                    systemInstruction,
-                    tools
-                };
-                
-                response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(functionResponsePayload) });
-                if (!response.ok) {
-                    const errorBody = await response.json().catch(() => ({ error: { message: response.statusText || 'Unknown error' } }));
-                    const errorMessage = errorBody?.error?.message || 'Something went wrong on function response';
-                    throw new Error(`API Error ${response.status}: ${errorMessage}`);
-                }
-                result = await response.json();
-            }
-
-            const botResponseText = result.candidates[0]?.content?.parts[0]?.text;
-            if (botResponseText) {
-                setChatHistory(prev => [...prev, { from: 'bot', text: botResponseText }]);
-                speak(botResponseText, lang);
-            }
-        } catch (error) {
-            console.error(error);
-            const errorMsg = 'Sorry, I encountered an error. Please try again later.';
-            setChatHistory(prev => [...prev, { from: 'bot', text: errorMsg }]);
-            speak(errorMsg, lang);
+          const res = await fetch(`${API_BASE}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              message: text,
+              chatHistory,   // send your existing history; backend will clean the first bot line
+              lang           // pass the UI language
+            })
+          });
+      
+          if (!res.ok) {
+            const body = await res.json().catch(() => ({}));
+            throw new Error(body?.error || `Request failed: ${res.status}`);
+          }
+      
+          const { reply } = await res.json();
+          const botText = reply || 'I could not generate a response.';
+          setChatHistory(prev => [...prev, { from: 'bot', text: botText }]);
+          speak(botText, lang);
+        } catch (err) {
+          console.error(err);
+          const msg = 'Sorry, I encountered an error. Please try again.';
+          setChatHistory(prev => [...prev, { from: 'bot', text: msg }]);
+          speak(msg, lang);
         } finally {
-            setIsLoading(false);
+          setIsLoading(false);
         }
-    };
-
+      };
     const suggestedPrompts = [ { en: "What's my account balance?", ar: "ما هو رصيد حسابي؟" }, { en: "Show me personal loans", ar: "أرني القروض الشخصية" }, { en: "Tell me about security", ar: "أخبرني عن الأمان" }, ];
     return ( <main className="p-8 flex-1 flex items-center justify-center"><div className="w-full max-w-2xl h-[70vh] bg-card rounded-2xl shadow-sm border border-border flex flex-col"><div className="flex-1 p-6 space-y-4 overflow-y-auto custom-scrollbar">{chatHistory.map((msg, i) => (<div key={i} className={`flex items-end gap-2 ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}><div className={`max-w-xs md:max-w-md p-3 rounded-xl relative group ${msg.from === 'user' ? 'bg-primary text-primary-foreground rounded-br-none' : `bg-muted/50 text-foreground rounded-bl-none`}`}>{msg.text}{msg.from === 'bot' && (<button onClick={() => speak(msg.text, lang)} className="absolute -bottom-2 -right-2 w-6 h-6 bg-card border border-border rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><Volume2 size={12} className="text-muted-foreground"/></button>)}</div></div>))}
         <div ref={chatEndRef} /></div><div className="p-4 border-t border-border"><div className="flex flex-wrap gap-2">{suggestedPrompts.map(p => (<button key={p.en} onClick={() => handleSendMessage(p[lang] || p.en)} className="px-3 py-1 bg-background border border-border rounded-full text-sm text-muted-foreground hover:bg-muted/50 transition-colors">{p[lang] || p.en}</button>))}</div></div><form onSubmit={(e) => { e.preventDefault(); handleSendMessage(inputValue); }} className="p-4 border-t border-border flex gap-2"><input type="text" value={inputValue} onChange={e => setInputValue(e.target.value)} placeholder={t('chatbot_placeholder')} className="flex-1 px-4 py-2 rounded-full border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"/><button type="button" onClick={toggleListening} className={`text-foreground w-10 h-10 flex items-center justify-center rounded-full font-semibold transition-colors ${isListening ? 'bg-destructive/20 text-destructive' : 'bg-muted/50'}`}>{isListening ? <MicOff size={18}/> : <Mic size={18}/>}</button><button type="submit" disabled={isLoading || !inputValue.trim()} className="bg-primary text-primary-foreground w-10 h-10 flex items-center justify-center rounded-full font-semibold disabled:bg-primary/50 disabled:cursor-not-allowed transition-colors">{isLoading ? <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span> : <Send size={18}/>}</button></form></div></main> );

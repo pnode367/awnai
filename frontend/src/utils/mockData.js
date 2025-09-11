@@ -97,8 +97,77 @@ export const dummyData = {
         { id: 'cs1', bankId: 'bank1', type: 'savings', name: 'Collaborative Savings Wallet', name_ar: 'محفظة إدخارية تشاركية', rate: 2.5, features: ['Invite up to 10 members', 'Automated Contributions'], features_ar: ['دعوة حتى 10 أعضاء', 'مساهمات آلية'], icon: Users }
     ],
     education: { points: 1250, level: 'Intermediate', badges: ['Budgeting Pro', 'Savings Starter'], courses: [ { id: 'e1', title: 'The Basics of Budgeting', title_ar: 'أساسيات الميزانية', icon: FileText, completed: true }, { id: 'e2', title: 'Understanding Investment Risks', title_ar: 'فهم مخاطر الاستثمار', icon: Video, completed: true }, { id: 'e3', title: 'Introduction to Tadawul', title_ar: 'مقدمة في تداول', icon: FileText, completed: false } ], rewards: [ { id: 'r1', title: '50 SAR Cashback', cost: 1000, icon: Banknote }, { id: 'r2', title: 'Financial Consultation', cost: 5000, icon: MessageSquare }, { id: 'r3', title: 'Investment Course', cost: 2500, icon: BookOpen } ]},
-    faqs: [ { topic: "fees", en: "Our standard account has no monthly fees.", ar: "حسابنا العادي بدون رسوم شهرية.", fr: "Notre compte standard n'a pas de frais mensuels.", ur: "ہمارے معیاری اکاؤنٹ پر کوئی ماہانہ فیس نہیں ہے۔" }, { topic: "security", en: "We use multi-factor authentication and end-to-end encryption.", ar: "نحن نستخدم المصادقة متعددة العوامل والتشفير.", fr: "Nous utilisons l'authentification multifacteur et le chiffrement.", ur: "ہم ملٹی فیکٹر توثیق اور اینڈ ٹو اینڈ انکرپشن کا استعمال کرتے ہیں۔" } ],
-    savingsGoals: [ { id: 'sg1', type: 'personal', name: 'New Laptop', name_ar: 'لابتوب جديد', current: 3450, target: 7000 }, { id: 'sg2', type: 'collaborative', name: 'Family Vacation', name_ar: 'إجازة عائلية', current: 12500, target: 25000, members: ['https://i.pravatar.cc/32?u=aliahassan', 'https://i.pravatar.cc/32?u=father', 'https://i.pravatar.cc/32?u=mother'] }, ],
+    faqs: [
+        {
+            topic: "fees",
+            question_patterns: [
+                "what are your fees?",
+                "how much do you charge?",
+                "service charges",
+                "are there any monthly fees?",
+                "account fees"
+            ],
+            en: "Our standard account has no monthly fees. Certain premium services or overdrafts may incur charges.",
+            ar: "حسابنا العادي بدون رسوم شهرية. قد تترتب رسوم على بعض الخدمات المميزة أو السحب على المكشوف.",
+            fr: "Notre compte standard n'a pas de frais mensuels. Certains services premium ou découverts peuvent entraîner des frais.",
+            ur: "ہمارے معیاری اکاؤنٹ پر کوئی ماہانہ فیس نہیں ہے۔ کچھ پریمیم سروسز یا اوور ڈرافٹ پر چارجز لاگو ہو سکتے ہیں۔"
+        },
+        {
+            topic: "security",
+            question_patterns: [
+                "how secure is my account?",
+                "is my money safe?",
+                "what security measures do you have?",
+                "protect my account",
+                "account protection"
+            ],
+            en: "We use multi-factor authentication and end-to-end encryption to protect your data and transactions. We also monitor for suspicious activity 24/7.",
+            ar: "نحن نستخدم المصادقة متعددة العوامل والتشفير الشامل لحماية بياناتك ومعاملاتك. كما نراقب الأنشطة المشبوهة على مدار الساعة طوال أيام الأسبوع.",
+            fr: "Nous utilisons l'authentification multifacteur et le chiffrement de bout en bout pour protéger vos données et transactions. Nous surveillons également les activités suspectes 24h/24 et 7j/7.",
+            ur: "ہم آپ کے ڈیٹا اور لین دین کی حفاظت کے لیے ملٹی فیکٹر توثیق اور اینڈ ٹو اینڈ انکرپشن کا استعمال کرتے ہیں۔ ہم 24/7 مشکوک سرگرمیوں کی بھی نگرانی کرتے ہیں۔"
+        },
+        {
+            topic: "account opening",
+            question_patterns: [
+                "how do I open an account?",
+                "open a new account",
+                "what do I need to open an account?",
+                "account requirements"
+            ],
+            en: "You can open an account online in minutes by visiting our website. You will need a valid ID and proof of address.",
+            ar: "يمكنك فتح حساب عبر الإنترنت في دقائق من خلال زيارة موقعنا. ستحتاج إلى بطاقة هوية صالحة وإثبات عنوان.",
+            fr: "Vous pouvez ouvrir un compte en ligne en quelques minutes en visitant notre site web. Vous aurez besoin d'une pièce d'identité valide et d'une preuve de domicile.",
+            ur: "آپ ہماری ویب سائٹ پر جا کر چند منٹوں میں آن لائن اکاؤنٹ کھول سکتے ہیں۔ آپ کو ایک درست شناختی کارڈ اور پتے کا ثبوت درکار ہوگا۔"
+        },
+        {
+            topic: "loan application",
+            question_patterns: [
+                "how to apply for a loan?",
+                "loan application process",
+                "apply for personal loan",
+                "get a loan"
+            ],
+            en: "To apply for a loan, visit the 'Loans' section on our website or app and fill out the online application form. Our team will review your application promptly.",
+            ar: "لتقديم طلب قرض، قم بزيارة قسم 'القروض' على موقعنا الإلكتروني أو التطبيق واملأ نموذج الطلب عبر الإنترنت. سيقوم فريقنا بمراجعة طلبك على الفور.",
+            fr: "Pour demander un prêt, visitez la section 'Prêts' sur notre site web ou application et remplissez le formulaire de demande en ligne. Notre équipe examinera votre demande rapidement.",
+            ur: "قرض کے لیے درخواست دینے کے لیے، ہماری ویب سائٹ یا ایپ پر 'قرض' سیکشن پر جائیں اور آن لائن درخواست فارم پُر کریں۔ ہماری ٹیم فوری طور پر آپ کی درخواست کا جائزہ لے گی۔"
+        },
+        {
+            topic: "contact support",
+            question_patterns: [
+                "how can I contact support?",
+                "customer service number",
+                "talk to a representative",
+                "get help",
+                "support team"
+            ],
+            en: "You can contact our customer support team via phone at +1-800-BANK-HELP, through our live chat on the website, or by emailing support@bank.com.",
+            ar: "يمكنك التواصل مع فريق دعم العملاء عبر الهاتف على الرقم +1-800-BANK-HELP، أو عبر الدردشة المباشرة على الموقع الإلكتروني، أو عن طريق إرسال بريد إلكتروني إلى support@bank.com.",
+            fr: "Vous pouvez contacter notre équipe de support client par téléphone au +1-800-BANK-HELP, via notre chat en direct sur le site web, ou en envoyant un e-mail à support@bank.com.",
+            ur: "آپ ہماری کسٹمر سپورٹ ٹیم سے +1-800-BANK-HELP پر فون کے ذریعے، ہماری ویب سائٹ پر لائیو چیٹ کے ذریعے، یا support@bank.com پر ای میل بھیج کر رابطہ کر سکتے ہیں۔"
+        }
+    ],
+        savingsGoals: [ { id: 'sg1', type: 'personal', name: 'New Laptop', name_ar: 'لابتوب جديد', current: 3450, target: 7000 }, { id: 'sg2', type: 'collaborative', name: 'Family Vacation', name_ar: 'إجازة عائلية', current: 12500, target: 25000, members: ['https://i.pravatar.cc/32?u=aliahassan', 'https://i.pravatar.cc/32?u=father', 'https://i.pravatar.cc/32?u=mother'] }, ],
     collaborativeGroups: [
         {
             id: 'cg1',
