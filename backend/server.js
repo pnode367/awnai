@@ -31,7 +31,7 @@ app.use(cors({
   origin: [
     'http://localhost:5173', // Vite
     'http://localhost:3000', // CRA
-    'https://awnai-chi.vercel.app/'
+    'https://awnai-chi.vercel.app'
   ]
 }));
 
